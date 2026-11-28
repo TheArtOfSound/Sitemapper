@@ -1255,7 +1255,7 @@ ${appTopbar(opts.userEmail, opts.workspaceName, opts.plan)}
 <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" sizes="180x180">
 ${fonts()}
-<style>${css()}</style>
+<style>${css()}\n.site-public .steps:has(li:nth-child(3).on){margin-bottom:16px}.site-public .steps:has(li:nth-child(3).on) li{border-radius:4px}.site-public .steps:has(li:nth-child(3).on)~h1{overflow-wrap:anywhere}.site-public .steps:has(li:nth-child(3).on)~.stat-band{border-radius:4px}.site-public .steps:has(li:nth-child(3).on)~.card{border-radius:4px;box-shadow:none}@media(max-width:640px){.site-public .steps:has(li:nth-child(3).on){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.site-public .steps:has(li:nth-child(3).on) li{padding:8px 5px;font-size:10px;min-width:0}.site-public .steps:has(li:nth-child(3).on) li b{font-size:11px}.site-public .steps:has(li:nth-child(3).on)~.stat-band{grid-template-columns:repeat(3,minmax(0,1fr))}.site-public .steps:has(li:nth-child(3).on)~.stat-band .score{display:flex;flex-direction:column;align-items:flex-start;padding:10px 8px;gap:4px;min-width:0}.site-public .steps:has(li:nth-child(3).on)~.stat-band .score::before{display:none}.site-public .steps:has(li:nth-child(3).on)~.stat-band .score + .score{border-top:0;border-left:1px solid var(--line)}.site-public .steps:has(li:nth-child(3).on)~.stat-band .score small{overflow-wrap:anywhere}}</style>
 ${jsonLd}
 </head>
 <body${isApp ? ' class="app-shell"' : ' class="site-public"'}>
@@ -1820,10 +1820,6 @@ ${stepRail(3)}
   <div class="score"><span>Sitemap</span><b>${scoreValue(result.scores.sitemap)}</b>${hasScores ? '' : '<small>Insufficient crawl evidence</small>'}</div>
 </div>
 
-${shareCard}
-
-${baselineCard}
-
 <div class="card">
   <div class="card-head"><h2>Verdict</h2></div>
   <div class="verdict">
@@ -1838,6 +1834,10 @@ ${baselineCard}
   <p>${hasScores ? 'Ordered by priority. Each line includes proof from this run.' : 'This run is not a trusted diagnosis. Verify availability, then collect fresh evidence.'}</p>
   <ul class="list">${recList || '<li>No critical recommendations — keep monitoring.</li>'}</ul>
 </div>
+
+${shareCard}
+
+${baselineCard}
 
 <div class="card">
   <div class="card-head"><h2>Export for AI coding agents</h2></div>
