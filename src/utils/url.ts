@@ -16,9 +16,7 @@ export function normalizePageUrl(input: string): string {
   if ((url.protocol === 'https:' && url.port === '443') || (url.protocol === 'http:' && url.port === '80')) {
     url.port = '';
   }
-  if (url.pathname !== '/') {
-    url.pathname = url.pathname.replace(/\/+$/, '');
-  }
+  // Preserve declared path identity for fetches and redirect checks.
   return url.toString();
 }
 

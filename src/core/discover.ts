@@ -46,7 +46,7 @@ function isLikelyXmlSitemapUrl(input: string): boolean {
   try {
     const path = new URL(input).pathname.toLowerCase();
     if (path.endsWith('/llms.txt') || path.endsWith('/robots.txt')) return false;
-    return /sitemap/.test(path) || /\.xml(\.gz)?$/.test(path);
+    return /(?:^|\/)(?:sitemap|sitemaps|sitemap-index|sitemap_index|wp-sitemap)\/?$/.test(path) || /\.xml(\.gz)?$/.test(path);
   } catch {
     return false;
   }
