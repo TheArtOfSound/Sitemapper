@@ -643,6 +643,23 @@ a.incident:hover,a.site-card:hover{text-decoration:none;color:inherit}
   font:16px/1.3 var(--sans);padding:10px 12px;outline:none;border-radius:var(--btn-radius);min-height:44px;
 }
 .table-wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.inv-cell-label{display:none}
+.inv-empty{padding:18px;color:var(--mute);text-align:center;font-size:14px}
+.inv-empty[hidden]{display:none}
+@media screen and (max-width:640px){
+  .inv-wrap{max-height:560px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  table.inv-table,table.inv-table tbody{display:block;width:100%;min-width:0}
+  table.inv-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  table.inv-table tr[data-inv-row]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:14px;border-bottom:1px solid var(--line)}
+  table.inv-table tr[data-inv-row]:last-child{border-bottom:0}
+  table.inv-table td{display:block;min-width:0;padding:0;border:0;white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+  table.inv-table td:first-child,table.inv-table td:last-child{grid-column:1/-1}
+  table.inv-table td:first-child a{font-weight:600;display:inline-block}
+  table.inv-table td:last-child small{font-size:13px}
+  .inv-cell-label{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-bottom:4px}
+  .inv-filter input,.inv-filter select{width:100%;min-width:0}
+}
+@media print{.inv-wrap{max-height:none;overflow:visible}}
 
 @media(max-width:800px){
   .pipeline{grid-template-columns:1fr 1fr}
@@ -1217,7 +1234,7 @@ ${appTopbar(opts.userEmail, opts.workspaceName, opts.plan)}
   return `<!doctype html>
 <html lang="en">
 <head>
-  <meta name="sitemapper-release" content="qira-one-035-f1024f2">
+  <meta name="sitemapper-release" content="qira-one-038-inventory-responsive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${escapeHtml(opts.title)}</title>
@@ -1476,6 +1493,7 @@ ${frame}
   var mode=document.getElementById('inv-mode');
   var rows=document.querySelectorAll('[data-inv-row]');
   var count=document.getElementById('inv-count');
+  var empty=document.getElementById('inv-empty');
   function filter(){
     var term=(q&&q.value||'').toLowerCase();
     var m=mode&&mode.value||'all';
@@ -1488,6 +1506,7 @@ ${frame}
       if(ok) shown++;
     });
     if(count) count.textContent=shown+' of '+rows.length+' shown';
+    if(empty) empty.hidden=shown!==0;
   }
   if(q) q.addEventListener('input',filter);
   if(mode) mode.addEventListener('change',filter);
@@ -1726,11 +1745,11 @@ export function reportHtml(
     .map((page) => {
       const findings = inventoryFindings(page);
       const hay = `${page.title || ''} ${page.url} ${findings}`.toLowerCase();
-      return `<tr data-inv-row data-deep="${page.deepChecked ? '1' : '0'}" data-hay="${escapeHtml(hay)}">
-        <td><a href="${escapeHtml(page.url)}">${escapeHtml(page.title || page.path)}</a><br><small>${escapeHtml(page.url)}</small></td>
-        <td><span class="badge ${page.deepChecked ? 'deep' : ''}">${page.deepChecked ? 'Deep' : 'Inventory'}</span></td>
-        <td>${page.status ?? '—'}</td>
-        <td><small>${escapeHtml(findings)}</small></td>
+      return `<tr role="row" data-inv-row data-deep="${page.deepChecked ? '1' : '0'}" data-hay="${escapeHtml(hay)}">
+        <td role="cell"><a href="${escapeHtml(page.url)}">${escapeHtml(page.title || page.path)}</a><br><small>${escapeHtml(page.url)}</small></td>
+        <td role="cell"><span class="inv-cell-label" aria-hidden="true">Mode</span><span class="badge ${page.deepChecked ? 'deep' : ''}">${page.deepChecked ? 'Deep' : 'Inventory'}</span></td>
+        <td role="cell"><span class="inv-cell-label" aria-hidden="true">HTTP status</span>${page.status ?? '—'}</td>
+        <td role="cell"><span class="inv-cell-label" aria-hidden="true">Findings</span><small>${escapeHtml(findings)}</small></td>
       </tr>`;
     })
     .join('');
@@ -1870,19 +1889,20 @@ ${baselineCard}
 <details class="block">
   <summary>Step 6 · URL inventory <span id="inv-count" role="status" aria-live="polite" style="color:var(--mute);font-weight:400">${Math.min(result.pages.length, MAX_REPORT_ROWS)} of ${Math.min(result.pages.length, MAX_REPORT_ROWS)} shown</span></summary>
   <div class="inner">
-    <div class="filter">
-      <input id="inv-q" type="search" placeholder="Filter…" aria-label="Filter">
+    <div class="filter inv-filter">
+      <input id="inv-q" type="search" placeholder="Filter URLs or findings…" aria-label="Filter">
       <select id="inv-mode" aria-label="Mode">
         <option value="all">All</option>
         <option value="deep">Deep only</option>
         <option value="inventory">Inventory only</option>
       </select>
     </div>
-    <div class="table-wrap">
-      <table class="data">
-        <thead><tr><th>Page</th><th>Mode</th><th>Status</th><th>Findings</th></tr></thead>
-        <tbody>${inv}</tbody>
+    <div class="table-wrap inv-wrap" role="region" aria-label="URL inventory results" tabindex="0">
+      <table class="data inv-table" role="table" aria-label="URL inventory">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Page</th><th scope="col" role="columnheader">Mode</th><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Findings</th></tr></thead>
+        <tbody role="rowgroup">${inv}</tbody>
       </table>
+      <p id="inv-empty" class="inv-empty" ${result.pages.length ? 'hidden' : ''}>No URLs match these filters.</p>
     </div>
   </div>
 </details>
