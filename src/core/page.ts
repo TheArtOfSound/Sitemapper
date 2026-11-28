@@ -115,8 +115,7 @@ function cleanText(value: string | undefined): string | undefined {
   return cleaned.length > 0 ? cleaned : undefined;
 }
 
-// Compare URLs by their normalized form so that a trailing slash, default port,
-// or host casing difference is not mistaken for a real redirect.
+// Ignore fragment, default port and host casing; preserve path identity.
 function safeNormalize(url: string): string {
   try {
     return normalizePageUrl(url);
