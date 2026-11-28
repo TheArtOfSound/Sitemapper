@@ -1010,7 +1010,7 @@ async function probeCriticalJourneys(
   return out;
 }
 
-function deepPage(
+export function deepPage(
   entry: Entry,
   status?: number,
   finalUrl?: string,
@@ -1413,7 +1413,7 @@ function commonSitemaps(origin: string): string[] {
   ];
 }
 
-function isSitemapUrl(input: string): boolean {
+export function isSitemapUrl(input: string): boolean {
   try {
     const path = new URL(input).pathname.toLowerCase();
     return (
@@ -1456,14 +1456,14 @@ function safeNorm(url: string): string {
     return url;
   }
 }
-function normalizeUrl(input: string): string {
+export function normalizeUrl(input: string): string {
   const url = new URL(input);
   url.hash = '';
   url.hostname = url.hostname.toLowerCase();
   // Preserve the declared path: /page and /page/ may be different HTTP resources.
   return url.toString();
 }
-function addEntry(entries: Map<string, Entry>, url: string, lastmod?: string): void {
+export function addEntry(entries: Map<string, Entry>, url: string, lastmod?: string): void {
   try {
     const key = normalizeUrl(url);
     if (!isSitemapUrl(key) && !entries.has(key)) entries.set(key, { url: key, lastmod });
