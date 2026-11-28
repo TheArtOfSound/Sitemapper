@@ -66,6 +66,23 @@ export function humanize(code: string): string {
   return code.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+/** Never infer a clean result from a missing live check. Preserve inventory findings. */
+export function inventoryFindings(page: Pick<Page, 'deepChecked' | 'status' | 'issues'>): string {
+  const findings = page.issues
+    .filter((i) => i.code !== 'INDEX_ONLY_NOT_FETCHED')
+    .slice(0, 4)
+    .map((i) => humanize(i.code))
+    .join(', ');
+  if (!page.deepChecked) {
+    const state = page.issues.some((i) => i.code === 'INDEX_ONLY_NOT_FETCHED')
+      ? 'Not checked (cap)' : 'Not live-checked';
+    return findings ? state + ' · ' + findings : state;
+  }
+  if (findings) return findings;
+  if (typeof page.status !== 'number') return 'Check incomplete';
+  return page.status >= 200 && page.status < 300 ? 'No findings in this check' : 'HTTP status requires review';
+}
+
 export function css(): string {
   return `
 :root{
@@ -1457,15 +1474,19 @@ ${frame}
   var q=document.getElementById('inv-q');
   var mode=document.getElementById('inv-mode');
   var rows=document.querySelectorAll('[data-inv-row]');
+  var count=document.getElementById('inv-count');
   function filter(){
     var term=(q&&q.value||'').toLowerCase();
     var m=mode&&mode.value||'all';
+    var shown=0;
     rows.forEach(function(row){
       var hay=row.getAttribute('data-hay')||'';
       var deep=row.getAttribute('data-deep')==='1';
       var ok=(!term||hay.indexOf(term)!==-1)&&(m==='all'||(m==='deep'&&deep)||(m==='inventory'&&!deep));
       row.style.display=ok?'':'none';
+      if(ok) shown++;
     });
+    if(count) count.textContent=shown+' of '+rows.length+' shown';
   }
   if(q) q.addEventListener('input',filter);
   if(mode) mode.addEventListener('change',filter);
@@ -1702,17 +1723,13 @@ export function reportHtml(
   const inv = result.pages
     .slice(0, MAX_REPORT_ROWS)
     .map((page) => {
-      const findings = page.issues
-        .filter((i) => i.code !== 'INDEX_ONLY_NOT_FETCHED')
-        .slice(0, 4)
-        .map((i) => humanize(i.code))
-        .join(', ');
+      const findings = inventoryFindings(page);
       const hay = `${page.title || ''} ${page.url} ${findings}`.toLowerCase();
       return `<tr data-inv-row data-deep="${page.deepChecked ? '1' : '0'}" data-hay="${escapeHtml(hay)}">
         <td><a href="${escapeHtml(page.url)}">${escapeHtml(page.title || page.path)}</a><br><small>${escapeHtml(page.url)}</small></td>
         <td><span class="badge ${page.deepChecked ? 'deep' : ''}">${page.deepChecked ? 'Deep' : 'Inventory'}</span></td>
         <td>${page.status ?? '—'}</td>
-        <td><small>${escapeHtml(findings || 'Clean')}</small></td>
+        <td><small>${escapeHtml(findings)}</small></td>
       </tr>`;
     })
     .join('');
@@ -1850,7 +1867,7 @@ ${baselineCard}
 </details>
 
 <details class="block">
-  <summary>Step 6 · URL inventory <span style="color:var(--mute);font-weight:400">${Math.min(result.pages.length, MAX_REPORT_ROWS)} shown</span></summary>
+  <summary>Step 6 · URL inventory <span id="inv-count" role="status" aria-live="polite" style="color:var(--mute);font-weight:400">${Math.min(result.pages.length, MAX_REPORT_ROWS)} of ${Math.min(result.pages.length, MAX_REPORT_ROWS)} shown</span></summary>
   <div class="inner">
     <div class="filter">
       <input id="inv-q" type="search" placeholder="Filter…" aria-label="Filter">
