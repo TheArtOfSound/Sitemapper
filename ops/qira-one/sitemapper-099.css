@@ -1,0 +1,18 @@
+/* QIRA ONE 099 — compact scanner and monitoring selection. */
+.site-public .topbar-inner{max-width:1240px!important}.site-public .topbar .nav a{border-radius:4px!important}
+.site-public .sm-hero{align-items:start!important;gap:clamp(24px,4vw,56px)!important}
+.site-public .sm-hero h1{max-width:15ch!important;font-size:clamp(44px,5.3vw,76px)!important;line-height:1.02!important;letter-spacing:-.055em!important;margin:14px 0 22px!important}
+.site-public .sm-hero-lead{max-width:58ch!important;line-height:1.55!important}
+.site-public .sm-hero-main .sm-check{border:1px solid #b7cbd4!important;border-left:4px solid #006b82!important;border-radius:4px!important;box-shadow:none!important}
+.site-public .sm-form-controls input{border-radius:3px!important;font-size:16px!important}.site-public .sm-form-controls button{border-radius:3px!important;min-height:48px!important}
+.site-public .sm-evidence{border-radius:4px!important;box-shadow:6px 6px 0 #dbe2ef!important}
+.site-public .sm-try .chip{min-height:44px;border-radius:4px!important}
+.site-public .sm-compare-intro h1,.site-public .sm-pricing-intro h1{font-size:clamp(38px,5vw,66px)!important;letter-spacing:-.045em!important;line-height:1.05!important}
+.site-public .sm-compare-intro h1 span{color:#006b82!important}
+.site-public .sm-compare-item,.site-public .sm-price-card{border-radius:4px!important;box-shadow:none!important}
+.site-public .sm-compare-link,.site-public .sm-price-actions a{min-height:44px!important;border-radius:4px!important}
+.site-public .owner-story{border-radius:4px!important;box-shadow:none!important}
+.site-public .owner-story__layout{align-items:start!important}
+@media(max-width:640px){.site-public .topbar-inner{padding:8px 12px 4px!important;gap:2px 8px!important}.site-public .topbar .nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%!important;gap:2px!important}.site-public .topbar .nav a{min-height:44px!important;font-size:11px!important;padding:4px 2px!important;white-space:normal!important;text-align:center!important;line-height:1.2!important}.site-public .topbar .nav .nav-login{grid-column:auto!important;margin:0!important;width:100%!important}
+.site-public .sm-hero{padding-top:20px!important;gap:20px!important}.site-public .sm-hero h1{font-size:clamp(34px,9vw,44px)!important;max-width:none!important;margin:8px 0 12px!important}.site-public .sm-hero-lead{font-size:15px!important;margin:0 0 14px!important}.site-public .sm-hero .sm-overline{margin-bottom:6px!important}.site-public .sm-check{padding:12px!important}.site-public .sm-form-controls button{min-height:48px!important}.site-public .sm-form-fine{font-size:12px!important;line-height:1.45!important}.site-public .sm-try{padding-top:8px!important;gap:6px!important}.site-public .sm-try .chip{font-size:12px!important}.site-public .sm-compare-intro,.site-public .sm-pricing-intro{padding-top:22px!important;padding-bottom:14px!important}.site-public .sm-compare-intro h1,.site-public .sm-pricing-intro h1{font-size:clamp(34px,9vw,44px)!important}.site-public .sm-compare-lead,.site-public .sm-pricing-lede{font-size:15px!important;line-height:1.55!important}.site-public .sm-compare-grid{gap:12px!important}.site-public .sm-compare-item,.site-public .sm-price-card{padding:16px!important}.site-public .owner-story__layout{grid-template-columns:74px minmax(0,1fr)!important;gap:12px!important}.site-public .owner-story__layout .sm-builder-photo{width:74px!important;height:auto!important}.site-public .owner-story__layout h2{font-size:21px!important}}
+@media(max-width:350px){.site-public .topbar .nav a{font-size:10px!important}.site-public .owner-story__layout{grid-template-columns:1fr!important}}
