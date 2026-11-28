@@ -1217,6 +1217,7 @@ ${appTopbar(opts.userEmail, opts.workspaceName, opts.plan)}
   return `<!doctype html>
 <html lang="en">
 <head>
+  <meta name="sitemapper-release" content="qira-one-035-f1024f2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${escapeHtml(opts.title)}</title>
