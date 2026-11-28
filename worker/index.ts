@@ -988,18 +988,21 @@ async function probeCriticalJourneys(
   const origin = new URL(/^https?:\/\//i.test(site) ? site : `https://${site}`).origin;
   const out: Page[] = [];
   for (const href of criticalJourneyHrefs(origin)) {
-    const declaredEntry = declaredEntries.get(normalizeUrl(href));
-    if (!declaredEntry) continue;
-    if (already.has(href) || already.has(href.replace(/\/+$/, '')) || already.has(`${href}/`)) continue;
+    // Match a declared journey alias, but always probe its actual sitemap URL.
+    const exact = normalizeUrl(href);
+    const alternate = new URL(exact);
+    if (alternate.pathname !== '/') alternate.pathname = alternate.pathname.endsWith('/') ? alternate.pathname.slice(0,-1) : alternate.pathname + '/';
+    const declaredEntry = declaredEntries.get(exact) ?? declaredEntries.get(alternate.toString());
+    if (!declaredEntry || already.has(declaredEntry.url)) continue;
     try {
-      assertPublicHttpUrl(href);
-      const response = await fetchChain(href);
+      assertPublicHttpUrl(declaredEntry.url);
+      const response = await fetchChain(declaredEntry.url);
       const page = deepPage(declaredEntry, response.status, response.finalUrl, response.text, response.contentType, {
         hops: response.hops,
         loop: response.loop,
       });
       out.push(page);
-      already.add(href);
+      already.add(declaredEntry.url);
     } catch {
       /* skip missing or blocked journeys */
     }
@@ -1457,7 +1460,7 @@ function normalizeUrl(input: string): string {
   const url = new URL(input);
   url.hash = '';
   url.hostname = url.hostname.toLowerCase();
-  if (url.pathname !== '/') url.pathname = url.pathname.replace(/\/+$/, '');
+  // Preserve the declared path: /page and /page/ may be different HTTP resources.
   return url.toString();
 }
 function addEntry(entries: Map<string, Entry>, url: string, lastmod?: string): void {
