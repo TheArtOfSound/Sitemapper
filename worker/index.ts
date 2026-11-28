@@ -1419,7 +1419,7 @@ function isSitemapUrl(input: string): boolean {
     return (
       !path.endsWith('/llms.txt') &&
       !path.endsWith('/robots.txt') &&
-      (/sitemap/.test(path) || /\.xml(\.gz)?$/.test(path))
+      (/(?:^|\/)(?:sitemap|sitemaps|sitemap-index|sitemap_index|wp-sitemap)\/?$/.test(path) || /\.xml(\.gz)?$/.test(path))
     );
   } catch {
     return false;
