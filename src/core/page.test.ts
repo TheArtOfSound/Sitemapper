@@ -121,8 +121,23 @@ describe('buildPageFromHtml — v0.1 SEO/crawlability checks', () => {
     expect(codes(staticEntry, 200, 'https://example.com/about-us', html())).toContain('REDIRECTED_URL');
   });
 
-  it('does not flag a trailing-slash-only difference as a redirect', () => {
-    expect(codes(staticEntry, 200, 'https://example.com/about/', html())).not.toContain('REDIRECTED_URL');
+  it('reports a changed trailing-slash URL rather than assuming equivalence', () => {
+    expect(codes(staticEntry, 200, 'https://example.com/about/', html())).toContain('REDIRECTED_URL');
+  });
+
+  it('does not flag a directly served declared trailing-slash URL', () => {
+    const entry = { ...staticEntry, url: 'https://example.com/about/' };
+    const page = buildPageFromHtml(entry, 200, entry.url, html(), { chain: [], loop: false });
+    expect(page.issues.map((i) => i.code)).not.toContain('REDIRECTED_URL');
+  });
+
+  it('reports a recorded redirect from a bare URL to a trailing-slash URL', () => {
+    const final = 'https://example.com/about/';
+    const page = buildPageFromHtml(staticEntry, 200, final, html(), {
+      chain: [{ url: staticEntry.url, status: 301, location: final }], loop: false
+    });
+    expect(page.issues.map((i) => i.code)).toContain('REDIRECTED_URL');
+    expect(page.redirects).toBe(1);
   });
 
   it('flags a multi-hop redirect chain and records the hop count', () => {
